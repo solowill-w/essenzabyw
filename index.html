@@ -240,7 +240,7 @@ img[src*=".jpg"],img[src*=".jpeg"]{mix-blend-mode:normal!important;background:#f
 
 .gs .gsl img{filter:none!important}
 </style><script id="sbj" async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});</script><script>(function(){
-var LIB=null,Q=Promise.resolve(),MAXS=800,DEV=(navigator.gpu?'gpu':'cpu'),MODEL=(navigator.gpu?'isnet_fp16':'isnet_quint8');
+var LIB=null,Q=Promise.resolve(),MAXS=640,DEV=(navigator.gpu?'gpu':'cpu'),MODEL=(navigator.gpu?'isnet_fp16':'isnet_quint8');
 function auto(){try{return localStorage.getItem('essAutoCut3')!=='0'}catch(_){return true}}
 window.autoCut=auto;
 var PRE=null;function pre(){return PRE||(PRE=lib().then(function(m){try{var r=m.preload&&m.preload({model:MODEL,device:DEV});return r&&r.catch?r.catch(function(){}):r}catch(_){}}).catch(function(){PRE=null}))}
@@ -324,8 +324,9 @@ async function quickCut(c,w,h,relax){
  var bg=[],sdv=0;
  for(ch=0;ch<3;ch++){var A=P[ch].slice().sort(function(p,q){return p-q}),med=A[A.length>>1],lo=A[Math.floor(A.length*.1)],hi=A[Math.floor(A.length*.9)];bg[ch]=med;sdv=Math.max(sdv,hi-lo)}
  if(!relax&&sdv>46)return null;
- if(bg[0]*.3+bg[1]*.59+bg[2]*.11<80)return null; /* fondo oscuro: el relleno se comería el frasco negro */
- var TOL=34,STEP=12,vis=new Uint8Array(N),q=new Int32Array(N),t=0,n=0;
+ var lum=bg[0]*.3+bg[1]*.59+bg[2]*.11,dark=lum<80;
+ if(dark&&(sdv>24||lum>40))return null; /* fondo oscuro: solo negro de estudio parejo, con tolerancia mínima para no comer el frasco */
+ var TOL=dark?14:34,STEP=dark?5:12,vis=new Uint8Array(N),q=new Int32Array(N),t=0,n=0;
  function db(p){var j=p*4,r=d[j]-bg[0],g=d[j+1]-bg[1],bl=d[j+2]-bg[2];return Math.sqrt(r*r+g*g+bl*bl)}
  function dp(p,r2){var j=p*4,l=r2*4,r=d[j]-d[l],g=d[j+1]-d[l+1],bl=d[j+2]-d[l+2];return Math.sqrt(r*r+g*g+bl*bl)}
  function seed(p){if(!vis[p]&&db(p)<=TOL){vis[p]=1;q[t++]=p}}
@@ -363,7 +364,7 @@ async function go(blob,cb,fast,force){
  var orig={b:jpg,ext:'jpg',type:'image/jpeg',cut:false};
  if(!deep&&(fast||!force)){try{var qr=await quickCut(c,w,h);if(qr)return qr}catch(_q){}}
  try{
-  cb('ld',0);var m=await lib();await pre();var T0=Date.now();function lim(p){if(deep)return p;return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(new Error('timeout'))},Math.max(1500,10000-(Date.now()-T0)))})])}
+  cb('ld',0);var m=await lib();await pre();var T0=Date.now();function lim(p){if(deep)return p;return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(new Error('timeout'))},Math.max(15000,30000-(Date.now()-T0)))})])}
   /* GPU (WebGPU) si existe con modelo fp16; si no, CPU con modelo liviano */
   async function seg(bl){
    var o=function(){return m.removeBackground(bl,{model:MODEL,device:DEV,output:{format:'image/png',quality:1},progress:function(k,c,t){if(String(k).indexOf('fetch')===0)cb('ld',t?c/t:0);else cb('cut')}})};
@@ -378,7 +379,7 @@ async function go(blob,cb,fast,force){
   var sd=sc.getImageData(0,0,32,32).data,ls=0,k0,fg=0;
   for(k0=0;k0<sd.length;k0+=4)ls+=sd[k0]*.3+sd[k0+1]*.59+sd[k0+2]*.11;
   for(k0=3;k0<aA.length;k0+=4)if(aA[k0]>128)fg++;
-  var needB=deep||(ls/1024<95)||(!fast&&(fg/(w*h)<.06)&&(Date.now()-T0<4500));
+  var needB=deep||((fg/(w*h)<.06)&&(Date.now()-T0<9000));
   /* pasada 2: foto con las sombras levantadas, para que el frasco oscuro no se confunda con el fondo oscuro */
   var cl=document.createElement('canvas');cl.width=w;cl.height=h;var xl=cl.getContext('2d',{willReadFrequently:true});xl.drawImage(c,0,0);
   var dl=xl.getImageData(0,0,w,h),q2=dl.data,lut=new Uint8ClampedArray(256),ii;
@@ -587,7 +588,7 @@ const go=h=>{fw=1;location.hash=h;if(!h)history.replaceState(null,'',location.pa
 addEventListener('hashchange',()=>render());
 const g=i=>$(i)&&$(i).value.trim();
 const shrink=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b),'image/jpeg',.82)};im.onerror=()=>ok(null);im.src=r.result};r.onerror=()=>ok(null);r.readAsDataURL(f)});
-async function upl(files,deep){try{if(!adm){toast('Iniciá sesión');return[]}const out=[],bk=SB.storage.from('essenza'),F=[...files];Prog.open(deep?'Quitando fondo (modo detallado)':autoCut()?'Quitando fondo y subiendo fotos':'Subiendo fotos',F.map((f,i)=>({id:i,label:f.name||('Foto '+(i+1))})));const res=new Array(F.length);await Promise.all(F.map(async(f,i)=>{try{const r=await prepImg(f,!!deep,(s,x)=>Prog.set(i,s,x),deep?'deep':F.length>1);if(!r){Prog.fin(i,false,'No se pudo leer la foto');return}Prog.pic(i,r.b);Prog.set(i,'up');const p=uid()+'.'+r.ext,{error}=await bk.upload(p,r.b,{contentType:r.type,cacheControl:'31536000'});if(error)throw error;res[i]=bk.getPublicUrl(p).data.publicUrl;Prog.fin(i,true,(deep||autoCut())?(r.cut?'Listo · fondo quitado':'Listo · foto original'):'Listo')}catch(e){Prog.fin(i,false,'Error al subir')}}));res.forEach(u=>u&&out.push(u));Prog.end(out.length+' de '+F.length+(F.length==1?' foto lista':' fotos listas'),out.length<F.length);return out}catch(e){Prog.end('No se pudo subir',true);return[]}}
+async function upl(files,deep){try{if(!adm){toast('Iniciá sesión');return[]}const out=[],bk=SB.storage.from('essenza'),F=[...files];Prog.open(deep?'Quitando fondo (modo detallado)':autoCut()?'Quitando fondo y subiendo fotos':'Subiendo fotos',F.map((f,i)=>({id:i,label:f.name||('Foto '+(i+1))})));const res=new Array(F.length);await Promise.all(F.map(async(f,i)=>{try{const r=await prepImg(f,!!deep,(s,x)=>Prog.set(i,s,x),deep?'deep':F.length>1);if(!r){Prog.fin(i,false,'No se pudo leer la foto');return}Prog.pic(i,r.b);Prog.set(i,'up');const p=uid()+'.'+r.ext,{error}=await bk.upload(p,r.b,{contentType:r.type,cacheControl:'31536000'});if(error)throw error;res[i]=bk.getPublicUrl(p).data.publicUrl;Prog.fin(i,true,(deep||autoCut())?(r.cut?'Listo · fondo quitado':'Subida CON fondo (no se pudo recortar)'):'Listo')}catch(e){Prog.fin(i,false,'Error al subir')}}));res.forEach(u=>u&&out.push(u));Prog.end(out.length+' de '+F.length+(F.length==1?' foto lista':' fotos listas'),out.length<F.length);return out}catch(e){Prog.end('No se pudo subir',true);return[]}}
 async function uplO(files){try{if(!adm){toast('Iniciá sesión');return[]}const out=[],bk=SB.storage.from('essenza'),F=[...files];Prog.open('Subiendo fotos originales',F.map((f,i)=>({id:i,label:f.name||('Foto '+(i+1))})));
  await Promise.all(F.map(async(f,i)=>{try{const m=String(f.type||'').split('/')[1]||'',ext=/^(jpeg|jpg|png|webp|gif|avif)$/.test(m)?(m=='jpeg'?'jpg':m):((f.name||'').split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';Prog.pic(i,f);Prog.set(i,'up');const p=uid()+'-o.'+ext,{error}=await bk.upload(p,f,{contentType:f.type||'image/jpeg',cacheControl:'31536000'});if(error)throw error;out[i]=bk.getPublicUrl(p).data.publicUrl;Prog.fin(i,true,'Listo · foto original')}catch(e){Prog.fin(i,false,'Error al subir')}}));
  const r=out.filter(Boolean);Prog.end(r.length+' de '+F.length+(F.length==1?' foto lista':' fotos listas'),r.length<F.length);return r}catch(e){Prog.end('No se pudo subir',true);return[]}}
