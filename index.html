@@ -244,7 +244,7 @@ var LIB=null,Q=Promise.resolve(),MAXS=640,DEV=(navigator.gpu?'gpu':'cpu'),MODEL=
 function auto(){try{return localStorage.getItem('essAutoCut3')!=='0'}catch(_){return true}}
 window.autoCut=auto;
 var PRE=null;function pre(){return PRE||(PRE=lib().then(function(m){try{var r=m.preload&&m.preload({model:MODEL,device:DEV});return r&&r.catch?r.catch(function(){}):r}catch(_){}}).catch(function(){PRE=null}))}
-window.preCut=function(f){if(auto()||f===true)pre()};
+window.preCut=function(f){};
 window.setAutoCut=function(v){try{localStorage.setItem('essAutoCut3',v?'1':'0')}catch(_){}};
 function lib(){return LIB||(LIB=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm').catch(function(e){LIB=null;throw e}))}
 function blobImg(b){return new Promise(function(ok,no){var u=URL.createObjectURL(b),i=new Image();i.onload=function(){URL.revokeObjectURL(u);ok(i)};i.onerror=function(){URL.revokeObjectURL(u);no(new Error('img'))};i.src=u})}
@@ -325,8 +325,8 @@ async function quickCut(c,w,h,relax){
  for(ch=0;ch<3;ch++){var A=P[ch].slice().sort(function(p,q){return p-q}),med=A[A.length>>1],lo=A[Math.floor(A.length*.1)],hi=A[Math.floor(A.length*.9)];bg[ch]=med;sdv=Math.max(sdv,hi-lo)}
  if(!relax&&sdv>46)return null;
  var lum=bg[0]*.3+bg[1]*.59+bg[2]*.11,dark=lum<80;
- if(dark&&(sdv>24||lum>40))return null; /* fondo oscuro: solo negro de estudio parejo, con tolerancia mínima para no comer el frasco */
- var TOL=dark?14:34,STEP=dark?5:12,vis=new Uint8Array(N),q=new Int32Array(N),t=0,n=0;
+ if(dark&&(sdv>40||lum>55))return null; /* fondo oscuro: solo negro de estudio parejo, con tolerancia mínima para no comer el frasco */
+ var TOL=dark?18:34,STEP=dark?6:12,vis=new Uint8Array(N),q=new Int32Array(N),t=0,n=0;
  function db(p){var j=p*4,r=d[j]-bg[0],g=d[j+1]-bg[1],bl=d[j+2]-bg[2];return Math.sqrt(r*r+g*g+bl*bl)}
  function dp(p,r2){var j=p*4,l=r2*4,r=d[j]-d[l],g=d[j+1]-d[l+1],bl=d[j+2]-d[l+2];return Math.sqrt(r*r+g*g+bl*bl)}
  function seed(p){if(!vis[p]&&db(p)<=TOL){vis[p]=1;q[t++]=p}}
