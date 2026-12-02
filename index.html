@@ -3,6 +3,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Essenza | Fragancias & Belleza</title>
 <link rel="preconnect" href="https://yfmttfggsghaarkkplrf.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script>/* el scroll vive en <body>: se simulan scrollY / scrollTo / evento scroll de window */
+(function(){var B=function(){return document.body};
+try{Object.defineProperty(window,'scrollY',{get:function(){return B()?B().scrollTop:0},configurable:true});Object.defineProperty(window,'pageYOffset',{get:function(){return B()?B().scrollTop:0},configurable:true})}catch(_){}
+window.scrollTo=function(a,b){var b0=B();if(!b0)return;if(a&&typeof a=='object')b0.scrollTo({top:a.top||0,left:0,behavior:a.behavior||'auto'});else b0.scrollTop=b||0};
+window.scroll=window.scrollTo;
+document.addEventListener('scroll',function(e){if(e.target===document.body)window.dispatchEvent(new Event('scroll'))},true);
+})();</script>
 <script>const SBU='https://yfmttfggsghaarkkplrf.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmbXR0Zmdnc2doYWFya2twbHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODIyMTAsImV4cCI6MjExMTA1ODIxMH0.zLlv7mrRi9y9S6m2b1ov4cEB9rVdAPSVtubToRwBKIM';
 const PF={};['products','cats','revs','reviews','settings'].forEach(c=>{PF[c]=fetch(SBU+'/rest/v1/'+c+'?select=id,data&order=created_at.asc',{headers:{apikey:SBK,Authorization:'Bearer '+SBK}}).then(r=>r.ok?r.json():null).catch(()=>null)});</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&display=swap"></noscript>
@@ -580,7 +587,7 @@ if(!$('#lg').src)$('#lg').src=LOGO;$('#cb').innerHTML=ic('cart')+(S.cart.length?
  if(soft&&(v=='catalogo'||v=='carrito'||v=='producto'&&!find(sel)||v=='admin'&&0)){if(v=='catalogo')grid();return}
  if(soft&&v=='admin'&&document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
  if(soft&&v=='producto'){prRefresh();return}
- if(v=='catalogo')h=`<h1 style="text-align:center;font-size:24px">Catálogo</h1><div class="sbar"><input id="q" type="text" inputmode="search" autocomplete="off" placeholder="Buscar producto o marca…" value="${esc(q)}"><button class="ib fb" id="fb" data-a="fmenu" aria-label="Filtrar">${ic('filter',22)}</button><div class="fm" id="fm" hidden>${['Todas',...CATS()].map(c=>`<button class="${c==cat?'on':''}" data-a="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div><div class="brs" id="brs" hidden></div><div class="grid" id="grid"></div>`;
+ if(v=='catalogo')h=`<h1 style="text-align:center;font-size:24px">Catálogo</h1><div class="sbar"><input id="q" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Buscar producto o marca…" value="${esc(q)}"><button class="ib fb" id="fb" data-a="fmenu" aria-label="Filtrar">${ic('filter',22)}</button><div class="fm" id="fm" hidden>${['Todas',...CATS()].map(c=>`<button class="${c==cat?'on':''}" data-a="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div><div class="brs" id="brs" hidden></div><div class="grid" id="grid"></div>`;
  else if(v=='producto'&&find(sel))h=prodV(find(sel));
  else if(v=='carrito')h=cartV();
  else if(v=='admin')h=admV();
@@ -825,96 +832,54 @@ document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);
 </script>
 <style>
+/* el body es el contenedor que scrollea (sin barra nativa) */
+html{height:100%;overflow:hidden}
+body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:none;scroll-padding-top:env(safe-area-inset-top,0px)}
+/* ocultar la barra nativa del navegador: queda solo la nuestra */
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 /* barra de scroll arrastrable (thumb) para recorrer toda la página con el dedo */
 #sbt{position:fixed;right:0;top:0;width:34px;height:100%;z-index:60;pointer-events:none;opacity:0;transition:opacity .25s}
 #sbt.on{opacity:1}
 #sbt i{position:absolute;right:4px;top:0;width:8px;height:56px;border-radius:99px;background:rgba(74,201,227,.55);pointer-events:auto;touch-action:none;transition:width .15s,background .15s;will-change:transform}
 #sbt i::before{content:"";position:absolute;inset:-14px -8px -14px -20px}
 #sbt.drag i{width:12px;background:var(--ac)}
-/* buscador acoplado arriba del teclado */
-.sbar.dock{position:fixed;left:16px;right:16px;bottom:calc(var(--kb,0px) + 10px);z-index:75;max-width:608px;margin:0 auto;padding:8px;border-radius:22px;background:var(--bg);border:1px solid var(--bd);box-shadow:0 -8px 30px rgba(0,0,0,.55)}
-.sbar.dock .fm{top:auto;bottom:calc(100% + 8px)}
-.sbph{display:none}.sbph.on{display:block}
 </style>
 <script>
 (function(){
-var T=document.createElement('div');T.id='sbt';T.innerHTML='<i></i>';document.body.appendChild(T);
-var th=T.firstChild,drag=0,off=0,hideT=0;
-function H(){return Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)}
-function maxS(){return Math.max(0,H()-innerHeight)}
-function lay(){
- var m=maxS(),vis=m>innerHeight*0.6,top=env_top(),track=innerHeight-top-env_bot()-th.offsetHeight;
- T.classList.toggle('on',vis&&(drag||T._show));
- if(!vis)return;
- var y=top+(m?Math.min(1,Math.max(0,scrollY/m)):0)*Math.max(0,track);
- th.style.transform='translateY('+y+'px)';
-}
-function env_top(){return 64}
-function env_bot(){return 12}
+var B=document.body,T=document.createElement('div');T.id='sbt';T.innerHTML='<i></i>';B.appendChild(T);
+var th=T.firstChild,drag=0,off=0,hideT=0,raf=0,pendY=0,M={top:64,bot:12,track:1,max:1,th:56};
+function metrics(){M.max=Math.max(0,B.scrollHeight-B.clientHeight);M.th=th.offsetHeight||56;M.track=Math.max(1,innerHeight-M.top-M.bot-M.th)}
+function place(){var r=M.max?Math.min(1,Math.max(0,B.scrollTop/M.max)):0;th.style.transform='translate3d(0,'+(M.top+r*M.track)+'px,0)'}
+function lay(){metrics();var vis=M.max>innerHeight*0.6;T.classList.toggle('on',vis&&(drag||T._show));if(vis)place()}
 function flash(){T._show=1;clearTimeout(hideT);hideT=setTimeout(function(){T._show=0;lay()},1400);lay()}
-function setFromY(cy){
- var top=env_top(),track=innerHeight-top-env_bot()-th.offsetHeight,r=(cy-off-top)/Math.max(1,track);
- r=Math.min(1,Math.max(0,r));
- scrollTo(0,r*maxS());lay();
-}
+function frame(){raf=0;if(!drag)return;var r=(pendY-off-M.top)/M.track;r=Math.min(1,Math.max(0,r));B.scrollTop=r*M.max;place()}
 th.addEventListener('pointerdown',function(e){
- drag=1;T.classList.add('drag');th.setPointerCapture(e.pointerId);
- off=e.clientY-th.getBoundingClientRect().top;
- /* en el catálogo, cargo todos los productos para poder llegar hasta abajo del todo */
+ /* en el catálogo cargo todos los productos antes de empezar, así el arrastre no se corta */
  try{if(location.hash=='#catalogo'&&GR.n<lim){GR.n=9999;grid(true)}}catch(_){}
- e.preventDefault();lay();
+ metrics();drag=1;T.classList.add('drag','on');B.style.webkitOverflowScrolling='auto';
+ th.setPointerCapture(e.pointerId);off=e.clientY-th.getBoundingClientRect().top;pendY=e.clientY;
+ e.preventDefault();
 });
-th.addEventListener('pointermove',function(e){if(drag){setFromY(e.clientY);e.preventDefault()}});
-function end(e){if(!drag)return;drag=0;T.classList.remove('drag');try{th.releasePointerCapture(e.pointerId)}catch(_){}flash()}
+th.addEventListener('pointermove',function(e){if(!drag)return;pendY=e.clientY;e.preventDefault();if(!raf)raf=requestAnimationFrame(frame)});
+function end(e){if(!drag)return;drag=0;T.classList.remove('drag');B.style.webkitOverflowScrolling='';try{th.releasePointerCapture(e.pointerId)}catch(_){}flash()}
 th.addEventListener('pointerup',end);th.addEventListener('pointercancel',end);
-addEventListener('scroll',function(){if(!drag)flash();else lay()},{passive:true});
-addEventListener('resize',lay);addEventListener('hashchange',function(){setTimeout(lay,50)});
-setInterval(lay,700);lay();
+B.addEventListener('scroll',function(){if(drag)return;if(!raf)raf=requestAnimationFrame(function(){raf=0;flash()})},{passive:true});
+addEventListener('resize',lay);addEventListener('hashchange',function(){setTimeout(lay,60)});
+setInterval(function(){if(!drag)lay()},900);lay();
 
-/* ---------- buscador: aparece y sube con el teclado ---------- */
-var ph=null;
-function kb(){var v=window.visualViewport;if(!v)return 0;return Math.max(0,innerHeight-v.height-v.offsetTop)}
-function setKb(){document.documentElement.style.setProperty('--kb',kb()+'px')}
-if(window.visualViewport){visualViewport.addEventListener('resize',setKb);visualViewport.addEventListener('scroll',setKb)}
-function dock(){
- var bar=document.querySelector('.sbar'),inp=document.getElementById('q');if(!bar||!inp)return false;
- if(!bar.classList.contains('dock')){
-  ph=document.createElement('div');ph.className='sbph on';ph.style.height=bar.offsetHeight+'px';
-  bar.parentNode.insertBefore(ph,bar);bar.classList.add('dock');
- }
- setKb();
- inp.focus({preventScroll:true});
- try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}
- return true;
-}
-function undock(){
- var bar=document.querySelector('.sbar');
- if(bar)bar.classList.remove('dock');
- if(ph&&ph.parentNode)ph.parentNode.removeChild(ph);ph=null;
-}
-document.addEventListener('focusout',function(e){
- if(!e.target||e.target.id!='q')return;
- var bar=document.querySelector('.sbar');
- setTimeout(function(){
-  var a=document.activeElement;
-  if(bar&&a&&bar.contains(a))return;
-  undock();
- },150);
-});
-/* el botón de la lupa del header, estando ya en el catálogo (captura: corre antes del handler original) */
+/* ---------- botón de buscar: sube hasta arriba y abre el teclado ---------- */
 document.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('#sb');
- if(!b||location.hash!='#catalogo')return;
- if(dock()){e.stopPropagation();e.preventDefault()}
-},true);
-/* si llega desde otra pantalla, que abra directo el teclado */
-document.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('#sb');
- if(!b||location.hash=='#catalogo')return;
- setTimeout(function(){var i=document.getElementById('q');if(i&&location.hash=='#catalogo')i.focus()},0);
+ var b=e.target.closest&&e.target.closest('#sb');if(!b)return;
+ /* este listener corre después del original (que ya fue al catálogo), dentro del mismo toque */
+ if(location.hash!='#catalogo')return;
+ B.scrollTop=0;
+ var i=document.getElementById('q');
+ if(i){i.focus({preventScroll:true});try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}}
+ lay();
 },false);
-/* si se cambia de pantalla con el buscador acoplado */
-addEventListener('hashchange',undock);
+/* Enter cierra el teclado */
+document.addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target&&e.target.id=='q')e.target.blur()});
 })();
 </script>
 </body></html>
