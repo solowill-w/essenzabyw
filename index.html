@@ -824,4 +824,97 @@ scan();
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);
 </script>
+<style>
+/* barra de scroll arrastrable (thumb) para recorrer toda la página con el dedo */
+#sbt{position:fixed;right:0;top:0;width:34px;height:100%;z-index:60;pointer-events:none;opacity:0;transition:opacity .25s}
+#sbt.on{opacity:1}
+#sbt i{position:absolute;right:4px;top:0;width:8px;height:56px;border-radius:99px;background:rgba(74,201,227,.55);pointer-events:auto;touch-action:none;transition:width .15s,background .15s;will-change:transform}
+#sbt i::before{content:"";position:absolute;inset:-14px -8px -14px -20px}
+#sbt.drag i{width:12px;background:var(--ac)}
+/* buscador acoplado arriba del teclado */
+.sbar.dock{position:fixed;left:16px;right:16px;bottom:calc(var(--kb,0px) + 10px);z-index:75;max-width:608px;margin:0 auto;padding:8px;border-radius:22px;background:var(--bg);border:1px solid var(--bd);box-shadow:0 -8px 30px rgba(0,0,0,.55)}
+.sbar.dock .fm{top:auto;bottom:calc(100% + 8px)}
+.sbph{display:none}.sbph.on{display:block}
+</style>
+<script>
+(function(){
+var T=document.createElement('div');T.id='sbt';T.innerHTML='<i></i>';document.body.appendChild(T);
+var th=T.firstChild,drag=0,off=0,hideT=0;
+function H(){return Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)}
+function maxS(){return Math.max(0,H()-innerHeight)}
+function lay(){
+ var m=maxS(),vis=m>innerHeight*0.6,top=env_top(),track=innerHeight-top-env_bot()-th.offsetHeight;
+ T.classList.toggle('on',vis&&(drag||T._show));
+ if(!vis)return;
+ var y=top+(m?Math.min(1,Math.max(0,scrollY/m)):0)*Math.max(0,track);
+ th.style.transform='translateY('+y+'px)';
+}
+function env_top(){return 64}
+function env_bot(){return 12}
+function flash(){T._show=1;clearTimeout(hideT);hideT=setTimeout(function(){T._show=0;lay()},1400);lay()}
+function setFromY(cy){
+ var top=env_top(),track=innerHeight-top-env_bot()-th.offsetHeight,r=(cy-off-top)/Math.max(1,track);
+ r=Math.min(1,Math.max(0,r));
+ scrollTo(0,r*maxS());lay();
+}
+th.addEventListener('pointerdown',function(e){
+ drag=1;T.classList.add('drag');th.setPointerCapture(e.pointerId);
+ off=e.clientY-th.getBoundingClientRect().top;
+ /* en el catálogo, cargo todos los productos para poder llegar hasta abajo del todo */
+ try{if(location.hash=='#catalogo'&&GR.n<lim){GR.n=9999;grid(true)}}catch(_){}
+ e.preventDefault();lay();
+});
+th.addEventListener('pointermove',function(e){if(drag){setFromY(e.clientY);e.preventDefault()}});
+function end(e){if(!drag)return;drag=0;T.classList.remove('drag');try{th.releasePointerCapture(e.pointerId)}catch(_){}flash()}
+th.addEventListener('pointerup',end);th.addEventListener('pointercancel',end);
+addEventListener('scroll',function(){if(!drag)flash();else lay()},{passive:true});
+addEventListener('resize',lay);addEventListener('hashchange',function(){setTimeout(lay,50)});
+setInterval(lay,700);lay();
+
+/* ---------- buscador: aparece y sube con el teclado ---------- */
+var ph=null;
+function kb(){var v=window.visualViewport;if(!v)return 0;return Math.max(0,innerHeight-v.height-v.offsetTop)}
+function setKb(){document.documentElement.style.setProperty('--kb',kb()+'px')}
+if(window.visualViewport){visualViewport.addEventListener('resize',setKb);visualViewport.addEventListener('scroll',setKb)}
+function dock(){
+ var bar=document.querySelector('.sbar'),inp=document.getElementById('q');if(!bar||!inp)return false;
+ if(!bar.classList.contains('dock')){
+  ph=document.createElement('div');ph.className='sbph on';ph.style.height=bar.offsetHeight+'px';
+  bar.parentNode.insertBefore(ph,bar);bar.classList.add('dock');
+ }
+ setKb();
+ inp.focus({preventScroll:true});
+ try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}
+ return true;
+}
+function undock(){
+ var bar=document.querySelector('.sbar');
+ if(bar)bar.classList.remove('dock');
+ if(ph&&ph.parentNode)ph.parentNode.removeChild(ph);ph=null;
+}
+document.addEventListener('focusout',function(e){
+ if(!e.target||e.target.id!='q')return;
+ var bar=document.querySelector('.sbar');
+ setTimeout(function(){
+  var a=document.activeElement;
+  if(bar&&a&&bar.contains(a))return;
+  undock();
+ },150);
+});
+/* el botón de la lupa del header, estando ya en el catálogo (captura: corre antes del handler original) */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#sb');
+ if(!b||location.hash!='#catalogo')return;
+ if(dock()){e.stopPropagation();e.preventDefault()}
+},true);
+/* si llega desde otra pantalla, que abra directo el teclado */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#sb');
+ if(!b||location.hash=='#catalogo')return;
+ setTimeout(function(){var i=document.getElementById('q');if(i&&location.hash=='#catalogo')i.focus()},0);
+},false);
+/* si se cambia de pantalla con el buscador acoplado */
+addEventListener('hashchange',undock);
+})();
+</script>
 </body></html>
