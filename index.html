@@ -763,8 +763,8 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.id=='pf'&&t.files.length){window.preCut&&window.preCut();IM=IM.concat(await upl([...t.files]));$('#pv').innerHTML=thumbs()}
  else if(t.id=='xf'&&t.files.length){await xlsRead(t.files[0]);t.value=''}
  else if(t.id=='zf'&&t.files.length){await zipRead(t.files[0]);t.value=''}
- else if(t.dataset&&t.dataset.cn&&t.files.length){const n=t.dataset.cn,fl=[...t.files];t.value='';const u=await uplO(fl);if(u[0]){await saveSet({catimg:{...(SET().catimg||{}),[n]:u[0]}});toast('Imagen guardada')}}
  else if(t.classList&&t.classList.contains('cnm')){await renCat(t.dataset.cn,t.value.trim())}
+ else if(t.dataset&&t.dataset.cn&&t.files&&t.files.length){const n=t.dataset.cn,fl=[...t.files];t.value='';const u=await uplO(fl);if(u[0]){await saveSet({catimg:{...(SET().catimg||{}),[n]:u[0]}});toast('Imagen guardada')}}
  else if(t.dataset&&t.dataset.cd!=null&&t.classList.contains('cdi')){if(!adm)return toast('Iniciá sesión');await saveSet({catdesc:{...(SET().catdesc||{}),[t.dataset.cd]:t.value.trim()}});toast('Descripción guardada')}
  else if(t.id=='cf'&&t.files.length){const u=await upl([...t.files]);await saveSet({car:[...(SET().car||[]),...u].slice(0,12)})}
  else if(t.dataset.ost&&db){try{await db.collection('ords').doc(t.dataset.ost).update({st:t.value})}catch(x){toast('No se pudo actualizar')}}});
