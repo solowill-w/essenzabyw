@@ -606,7 +606,7 @@ if(!$('#lg').src)$('#lg').src=LOGO;$('#cb').innerHTML=ic('cart')+(S.cart.length?
  else if(v=='admin')h=admV();
  else if(LEG[v])h=LGV(v);
  else h=home();
-  const nav=pv!==v||!M.firstChild;if(nav||M._h!==h){M._h=h;M.innerHTML=h;if($('#grid'))grid();
+  const nav=pv!==v||!M.firstChild||window.__np;window.__np=0;if(nav||M._h!==h){M._h=h;M.innerHTML=h;if($('#grid'))grid();
   const g=$('#gs');if(g){const ds=document.querySelectorAll('#dts i');let lk=-1;g.addEventListener('scroll',()=>{const k=Math.round(g.scrollLeft/g.clientWidth);if(k===lk)return;lk=k;ds.forEach((d,i)=>d.classList.toggle('on',i==k))},{passive:true})}}
   if(nav){scrollTo(0,fw?0:SP[v]||0);if(M.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)M.animate([{opacity:0,transform:`translate3d(${(dp(v)>=dp(pv)?1:-1)*28}px,0,0)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'})}
   fw=0;pv=v;window.cutImgs&&cutImgs();document.querySelectorAll('.hero,.car').forEach(e=>IO.observe(e))}
@@ -696,7 +696,7 @@ document.addEventListener('click',async e=>{{const od=$('.lkp.open');if(od&&!e.t
  else if(a=='brand'){br=d.b;brOpen=false;lim=60;grid()}
  else if(a=='cat'){cat=d.c;br='Todas';brOpen=false;lim=60;if(location.hash=='#catalogo')grid();else go('catalogo');if(fm)fm.hidden=true}
  else if(a=='more'){GR.n=Math.min(GR.n,lim);lim+=60;grid(true)}
- else if(a=='open'){sel=d.id;sz=null;prs=5;prLim=5;hist=1;go('producto')}
+ else if(a=='open'){window.__np=pv=='producto';sel=d.id;sz=null;prs=5;prLim=5;hist=1;go('producto')}
  else if(a=='siz'){sz=d.c;document.querySelectorAll('[data-a=siz]').forEach(b=>b.classList.toggle('on',b.dataset.c==d.c))}
  else if(a=='add'){const rc=t.getBoundingClientRect();const k=S.cart.find(c=>c.id==d.id&&c.sz==sz);k?k.q++:S.cart.push({id:d.id,sz,q:1});save();render(1);$('#cb').innerHTML=ic('cart')+`<span class="cnt">${S.cart.reduce((x,c)=>x+c.q,0)}</span>`;fly(rc);toast('Agregado al carrito')}
  else if(a=='ask'){const p=find(d.id);wa(`Hola Essenza, quiero consultar por: ${p.n}${sz?' ('+sz+')':''} — ${gs(p.p)}.\n¿Tienen stock disponible?`)}
@@ -932,6 +932,7 @@ summary{transition:color .25s}
 /* foco visible con teclado en tarjetas */
 .card:focus-visible,.ci:focus-visible,.logo:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.ci,.btn{transform:none!important}}
+.li.cl .t{display:block!important;position:relative;width:76px!important;height:76px!important;overflow:hidden!important;border-radius:16px!important}.li.cl .t img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;padding:4px;box-sizing:border-box}
 </style>
 <script>
 /* accesibilidad: tarjetas, carrusel y logo operables con teclado */
